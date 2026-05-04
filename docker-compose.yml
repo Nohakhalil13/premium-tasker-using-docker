@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # 1. Database Container (MongoDB)
+  database:
+    image: mongo:latest
+    container_name: mongo_db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=secretpassword
+    networks:
+      - backend_network
+
+  # 2. Backend Container (Node.js)
+  backend:
+    build: ./backend
+    container_name: node_backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - database
+    networks:
+      - frontend_network
+      - backend_network
+
+  # 3. Frontend Container (React/Vite)
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - frontend_network
+
+# Define the Networks 
+networks:
+  frontend_network:
+    driver: bridge
+  backend_network:
+    driver: bridge
